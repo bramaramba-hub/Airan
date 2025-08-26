@@ -1,0 +1,71 @@
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Text, TIMESTAMP, JSON, DateTime
+from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
+from backend.database import Base
+from backend.utils.password import get_password_hash, verify_password
+
+class Tenant(Base):
+    __tablename__ = "sys_tenants"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    code = Column(String(50), unique=True, nullable=False)
+    database_name = Column(String(100), nullable=False)
+    subscription_type = Column(String(50))
+    is_active = Column(Boolean, default=True)
+    color_dark = Column(String(7), default='#00401F')
+    color_light = Column(String(7), default='#F5FAF5')
+    login_screen_background_file = Column(String(255))
+    icon_file = Column(String(255))
+    create_date = Column(TIMESTAMP, server_default=func.now())
+    last_update_date = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+    created_by = Column(Integer)
+    last_updated_by = Column(Integer)
+
+    users = relationship("User", back_populates="tenant")
+    subscriptions = relationship("Subscription", back_populates="tenant")
+    tenant_access = relationship("TenantAccess", back_populates="tenant")
+
+class Module(Base):
+    __tablename__ = "sys_modules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    code = Column(String(50), unique=True, nullable=False)
+    description = Column(Text)
+    is_active = Column(Boolean, default=True)
+    create_date = Column(TIMESTAMP, server_default=func.now())
+    last_update_date = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+    created_by = Column(Integer)
+    last_updated_by = Column(Integer)
+
+    menu_items = relationship("MenuItem", back_populates="module")
+    roles = relationship("Role", back_populates="module")
+    user_roles = relationship("UserRole", back_populates="module")
+    tenant_access = relationship("TenantAccess", back_populates="module")
+
+class User(Base):
+    __tablename__ = "sys_users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(100), unique=True, nullable=False)
+    email = Column(String(255), unique=True, nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    tenant_id = Column(Integer, ForeignKey("sys_tenants.id"))
+    preferred_language = Column(String(10), default='en')
+    is_active = Column(Boolean, default=True)
+    create_date = Column(TIMESTAMP, server_default=func.now())
+    last_update_date = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+    created_by = Column(Integer)
+    last_updated_by = Column(Integer)
+    force_password_change = Column(Boolean, nullable=False, default=True)
+    is_superuser = Column(Boolean, default=False)
+
+    tenant = relationship("Tenant", back_populates="users")
+    user_roles = relationship("UserRole", back_populates="user")
+
+    def set_password(self, password: str):
+        self.password_hash = get_password_hash(password)
+
+    def verify_password(self, password: str) -> bool:
+        return verify_password(password, self.password_hash) 

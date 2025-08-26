@@ -1,0 +1,56 @@
+:root {
+  --color-primary: #00401F;
+  --color-primary-rgb: 0 64 31;
+  --color-secondary: #F5FAF5;
+  --color-secondary-rgb: 245 250 245;
+}
+
+/* Theme utility classes */
+.bg-theme-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-theme-primary-light {
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.text-theme-primary {
+  color: var(--color-primary);
+}
+
+.border-theme-primary {
+  border-color: var(--color-primary);
+}
+
+.hover\:bg-theme-primary:hover {
+  background-color: var(--color-primary);
+}
+
+.hover\:text-theme-primary:hover {
+  color: var(--color-primary);
+}
+
+.focus\:ring-theme-primary:focus {
+  --tw-ring-color: var(--color-primary);
+}
+
+.focus\:border-theme-primary:focus {
+  border-color: var(--color-primary);
+}
+
+/* Secondary color utilities */
+.bg-theme-secondary {
+  background-color: var(--color-secondary);
+}
+
+.bg-theme-secondary-light {
+  background-color: rgba(var(--color-secondary-rgb), 0.1);
+}
+
+.text-theme-secondary {
+  color: var(--color-secondary);
+}
+
+.border-theme-secondary {
+  border-color: var(--color-secondary);
+} 

@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  cortex-postgres:
+    image: postgres:16
+    container_name: cortex-postgres
+    environment:
+      POSTGRES_USER: cortex
+      POSTGRES_PASSWORD: Cortex123
+      POSTGRES_DB: cortex_admin
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - cortex-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cortex -d cortex_admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cortex-admin:
+    build: .
+    container_name: cortex-admin
+    depends_on:
+      cortex-postgres:
+        condition: service_healthy
+    volumes:
+      - ./cortex-root:/app/cortex-root
+    ports:
+      - "8000:8000"
+      - "5173:5173"
+    environment:
+      - DATABASE_URL=postgresql://cortex:Cortex123@cortex-postgres:5432/cortex_admin
+      - SERVER_HOST=0.0.0.0
+      - VITE_API_URL=/api
+    networks:
+      - cortex-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+
+  cortex-nginx:
+    image: nginx:alpine
+    container_name: cortex-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      cortex-admin:
+        condition: service_healthy
+    networks:
+      - cortex-network
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+
+networks:
+  cortex-network:
+    driver: bridge 

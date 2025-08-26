@@ -1,0 +1,3 @@
+.hide-builder-actions .ant-card-head button[type="primary"] {
+  display: none !important;
+} 
